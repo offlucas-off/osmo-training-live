@@ -74,5 +74,5 @@ Ao rodar o **Docker Desktop no Windows (backend WSL2)**, o tráfego **UDP na por
    - Libere entrada nas portas **TCP 3000, 1935, 1985, 8080** (e **443** se usar Caddy) e **UDP 8000** no perfil de rede (Privada/Domínio).
 3. **Limitação conhecida de Hairpin NAT / WSL2 UDP:**
    - Em algumas versões do Docker Desktop no Windows, o encaminhamento UDP da porta `8000/udp` pode falhar quando o cliente está na **mesma máquina** acessando via IP da LAN em vez de `localhost`, ou em redes VPN corporativas com inspeção de pacotes.
-   - **Como a plataforma lida com isso:** O `VideoPlayer` tenta WebRTC WHEP primeiro (< 1s) e, caso o ICE falhe ou dê timeout, chaveia **automaticamente** para **HLS Fallback** (`:8080/live/treinamento.m3u8`), garantindo que nenhum participante fique sem vídeo.
+   - **Como a plataforma lida com isso:** O `VideoPlayer` tenta WebRTC WHEP primeiro (< 1s) e, caso o ICE falhe ou dê timeout, chaveia **automaticamente** para **HLS Fallback** (`:8080/live/lumen.m3u8`), garantindo que nenhum participante fique sem vídeo.
 4. **Alternativa de produção:** Para eventos grandes (> 50 espectadores simultâneos em WebRTC), recomenda-se hospedar o `media-server` em uma VM Linux nativa na mesma VLAN (sem camada NAT do WSL2).

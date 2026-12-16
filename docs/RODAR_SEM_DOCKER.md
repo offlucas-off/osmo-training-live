@@ -24,7 +24,7 @@ UAC. Tudo roda na pasta do usuário.
 
 - Use `-SrsHome <pasta>` se o SRS estiver em outro lugar, e `-Rebuild` para forçar o build.
 - O IP da LAN é detectado sozinho. Para fixar, defina `HOST_LAN_IP` no `.env`.
-- Logs em `data\logs\`; gravações em `data\dvr\live\treinamento\*.mp4`.
+- Logs em `data\logs\`; gravações em `data\dvr\live\lumen\*.mp4`.
 - A config do SRS vem de `infra\srs\srs.windows.conf.template`. Ela é diferente da `srs.conf` do Docker:
   usa caminhos locais, hooks em `127.0.0.1` e não tem as diretivas `opus_bitrate`/`aac_bitrate`/`keep_bframe`,
   que o SRS 8 não usa. A conversão AAC↔Opus continua funcionando.
@@ -76,7 +76,7 @@ admin e sem porta aberta. Para usar, baixe `cloudflared-windows-amd64.exe` em
 - **Segredos:** se o `.env` estiver com a chave de stream ou o PIN padrão, o script gera valores
   fortes, grava no `.env` (que não é versionado) e mostra o PIN uma vez no terminal.
 - **Plateia pela internet:** vai direto para o **HLS** servido pelo próprio app em
-  `/live/treinamento.m3u8`, com 3 a 6 s de atraso. O WebRTC (< 1 s) segue só para quem está no
+  `/live/lumen.m3u8`, com 3 a 6 s de atraso. O WebRTC (< 1 s) segue só para quem está no
   notebook ou na LAN, porque a mídia dele usa UDP 8000, que o túnel não carrega.
 - **Protegido pela internet:** gravações (listar e baixar) só para moderador; os hooks do SRS só
   aceitam chamadas locais; o login de moderador aceita 10 tentativas por minuto por IP; do SRS, só

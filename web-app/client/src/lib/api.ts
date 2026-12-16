@@ -24,7 +24,7 @@ export const DEFAULT_CONFIG: PublicConfig = {
   hlsFallbackUrl: '',
   flvFallbackUrl: '',
   streamApp: 'live',
-  streamName: 'treinamento',
+  streamName: 'lumen',
   rtmpPublishExample: '',
 };
 

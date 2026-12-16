@@ -17,12 +17,12 @@ describe('config', () => {
     assert.equal(c.port, 3000);
     assert.equal(c.streamKey, 'osmo-treino-2026');
     assert.equal(c.moderatorPin, '1234');
-    assert.equal(c.whepUrl, 'http://localhost:1985/rtc/v1/whep/?app=live&stream=treinamento');
-    assert.equal(c.hlsFallbackUrl, 'http://localhost:8080/live/treinamento.m3u8');
-    assert.equal(c.flvFallbackUrl, 'http://localhost:8080/live/treinamento.flv');
+    assert.equal(c.whepUrl, 'http://localhost:1985/rtc/v1/whep/?app=live&stream=lumen');
+    assert.equal(c.hlsFallbackUrl, 'http://localhost:8080/live/lumen.m3u8');
+    assert.equal(c.flvFallbackUrl, 'http://localhost:8080/live/lumen.flv');
     assert.equal(c.srsApiUrl, 'http://127.0.0.1:1985');
-    assert.equal(c.whipUrl, 'http://127.0.0.1:1985/rtc/v1/whip/?app=live&stream=treinamento');
-    assert.equal(c.srsRtmpLocalUrl, 'rtmp://127.0.0.1:1935/live/treinamento');
+    assert.equal(c.whipUrl, 'http://127.0.0.1:1985/rtc/v1/whip/?app=live&stream=lumen');
+    assert.equal(c.srsRtmpLocalUrl, 'rtmp://127.0.0.1:1935/live/lumen');
     assert.equal(c.dbPath, './data/training.sqlite');
     assert.equal(c.dvrDir, './data/dvr');
   });
@@ -86,12 +86,12 @@ describe('API REST', () => {
     assert.ok(!text.includes('"1234"'), 'vazou PIN');
     const body = JSON.parse(text);
     assert.equal(body.streamApp, 'live');
-    assert.equal(body.streamName, 'treinamento');
+    assert.equal(body.streamName, 'lumen');
     assert.equal(body.whipProxyUrl, '/api/mobile/whip');
     assert.equal(body.whepUrl, s.config.whepUrl);
     assert.equal(body.hlsFallbackUrl, s.config.hlsFallbackUrl);
     assert.equal(body.flvFallbackUrl, s.config.flvFallbackUrl);
-    assert.equal(body.rtmpPublishExample, 'rtmp://<HOST_IP>:1935/live/treinamento?key=<STREAM_KEY>');
+    assert.equal(body.rtmpPublishExample, 'rtmp://<HOST_IP>:1935/live/lumen?key=<STREAM_KEY>');
   });
 
   it('POST /api/auth/moderator', async () => {
@@ -111,7 +111,7 @@ describe('API REST', () => {
       fetch(`${s.baseUrl}/api/srs/on-publish`, {
         method: 'POST',
         headers: J,
-        body: JSON.stringify({ action: 'on_publish', app: 'live', stream: 'treinamento', param: p, ...extra }),
+        body: JSON.stringify({ action: 'on_publish', app: 'live', stream: 'lumen', param: p, ...extra }),
       });
     const bad = await hook('?key=errada');
     assert.equal(bad.status, 403);
@@ -119,11 +119,20 @@ describe('API REST', () => {
     assert.equal((await hook('')).status, 403);
     assert.equal(s.ctx.stream.active, false);
 
+    // Chave certa, canal errado (ex.: endereço antigo /live/treinamento): recusado.
+    const wrong = await hook('?key=osmo-treino-2026', { stream: 'treinamento' });
+    assert.equal(wrong.status, 403);
+    assert.equal(s.ctx.stream.active, false);
+
     const ok = await hook('?key=osmo-treino-2026');
     assert.equal(ok.status, 200);
     assert.deepEqual(await ok.json(), { code: 0 });
     assert.equal(s.ctx.stream.active, true);
     assert.equal(((await (await fetch(`${s.baseUrl}/api/health`)).json()) as { streamActive: boolean }).streamActive, true);
+
+    // Unpublish de outro canal não derruba o canal principal.
+    await fetch(`${s.baseUrl}/api/srs/on-unpublish`, { method: 'POST', headers: J, body: JSON.stringify({ app: 'live', stream: 'outro' }) });
+    assert.equal(s.ctx.stream.active, true);
 
     const off = await fetch(`${s.baseUrl}/api/srs/on-unpublish`, { method: 'POST', headers: J, body: '{}' });
     assert.equal(off.status, 200);
@@ -241,7 +250,7 @@ describe('restream Teams RTMP-In', () => {
       assert.equal(body.status.mode, 'h264');
       assert.equal(fs_.calls.length, 1);
       const args = fs_.calls[0].args;
-      assert.equal(args[args.indexOf('-i') + 1], 'rtmp://127.0.0.1:1935/live/treinamento');
+      assert.equal(args[args.indexOf('-i') + 1], 'rtmp://127.0.0.1:1935/live/lumen');
       assert.equal(args.at(-1), 'rtmps://ingest.teams.test:443/live/SEGREDOTEAMS');
       assert.ok(args.includes('zerolatency') && args.includes('-bf'));
 
@@ -322,7 +331,7 @@ describe('proxy WHIP /api/mobile/whip', () => {
     });
     await new Promise<void>((r) => srs.listen(0, '127.0.0.1', r));
     const port = (srs.address() as AddressInfo).port;
-    s = await startTestServer({ WHIP_URL: `http://127.0.0.1:${port}/rtc/v1/whip/?app=live&stream=treinamento` });
+    s = await startTestServer({ WHIP_URL: `http://127.0.0.1:${port}/rtc/v1/whip/?app=live&stream=lumen` });
   });
   after(async () => {
     await s.cleanup();
@@ -348,7 +357,7 @@ describe('proxy WHIP /api/mobile/whip', () => {
     assert.equal(r.status, 201);
     assert.match(r.headers.get('content-type') ?? '', /application\/sdp/);
     assert.equal(await r.text(), 'v=0\r\ns=answer\r\n');
-    assert.equal(received.url, '/rtc/v1/whip/?app=live&stream=treinamento&key=osmo-treino-2026');
+    assert.equal(received.url, '/rtc/v1/whip/?app=live&stream=lumen&key=osmo-treino-2026');
     assert.equal(received.ct, 'application/sdp');
     assert.equal(received.body, SDP);
   });

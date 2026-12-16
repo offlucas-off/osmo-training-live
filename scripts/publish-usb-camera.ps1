@@ -54,8 +54,8 @@ $ff += @(
   '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'zerolatency', '-bf', '0',
   '-g', "$Fps", '-b:v', $Bitrate, '-maxrate', $Bitrate, '-bufsize', $Bitrate, '-pix_fmt', 'yuv420p',
   '-c:a', 'aac', '-b:a', '128k', '-ar', '48000',
-  '-f', 'flv', "rtmp://127.0.0.1:1935/live/treinamento?key=$key"
+  '-f', 'flv', "rtmp://127.0.0.1:1935/live/lumen?key=$key"
 )
 
-Write-Host "Publicando '$Video' em rtmp://127.0.0.1:1935/live/treinamento (Ctrl+C para parar)..."
+Write-Host "Publicando '$Video' em rtmp://127.0.0.1:1935/live/lumen (Ctrl+C para parar)..."
 & ffmpeg @ff

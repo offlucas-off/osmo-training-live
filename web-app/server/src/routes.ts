@@ -129,7 +129,7 @@ export function createRouter(ctx: AppContext): Router {
       flvFallbackUrl: remote ? config.remoteFlvUrl : config.flvFallbackUrl,
       streamApp: STREAM_APP,
       streamName: STREAM_NAME,
-      rtmpPublishExample: 'rtmp://<HOST_IP>:1935/live/treinamento?key=<STREAM_KEY>',
+      rtmpPublishExample: 'rtmp://<HOST_IP>:1935/live/lumen?key=<STREAM_KEY>',
       whipProxyUrl: '/api/mobile/whip',
     });
   });
@@ -144,8 +144,16 @@ export function createRouter(ctx: AppContext): Router {
   });
 
   // ---- Hooks do SRS (RTMP ou WebRTC/WHIP: o payload é o mesmo) ----
+  // Só o canal configurado (live/lumen) vale: publicar em outro nome ficaria invisível para a plateia.
+  const otherChannel = (b: { app?: unknown; stream?: unknown }) =>
+    (typeof b.app === 'string' && b.app !== STREAM_APP) || (typeof b.stream === 'string' && b.stream !== STREAM_NAME);
+
   r.post('/srs/on-publish', localOnly, (req, res) => {
-    const body = (req.body ?? {}) as { param?: unknown };
+    const body = (req.body ?? {}) as { param?: unknown; app?: unknown; stream?: unknown };
+    if (otherChannel(body)) {
+      res.status(403).json({ code: 1, message: `Invalid stream: use ${STREAM_APP}/${STREAM_NAME}` });
+      return;
+    }
     const key = parseKeyParam(body.param);
     if (key !== null && safeEqual(key, config.streamKey)) {
       setStreamActive(ctx, true);
@@ -155,8 +163,8 @@ export function createRouter(ctx: AppContext): Router {
     res.status(403).json({ code: 1, message: 'Invalid stream key' });
   });
 
-  r.post('/srs/on-unpublish', localOnly, (_req, res) => {
-    setStreamActive(ctx, false);
+  r.post('/srs/on-unpublish', localOnly, (req, res) => {
+    if (!otherChannel((req.body ?? {}) as { app?: unknown; stream?: unknown })) setStreamActive(ctx, false);
     res.status(200).json({ code: 0 });
   });
 

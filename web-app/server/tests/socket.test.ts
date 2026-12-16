@@ -195,7 +195,7 @@ describe('Socket.io', () => {
     await fetch(`${s.baseUrl}/api/srs/on-publish`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ param: '?key=osmo-treino-2026', app: 'live', stream: 'treinamento' }),
+      body: JSON.stringify({ param: '?key=osmo-treino-2026', app: 'live', stream: 'lumen' }),
     });
     const on = await p;
     assert.equal(on.active, true);

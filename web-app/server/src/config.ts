@@ -22,7 +22,7 @@ export interface Config {
 }
 
 export const STREAM_APP = 'live';
-export const STREAM_NAME = 'treinamento';
+export const STREAM_NAME = 'lumen';
 
 function str(v: string | undefined, def: string): string {
   return v !== undefined && v.trim() !== '' ? v.trim() : def;
@@ -34,15 +34,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     port: Number.isFinite(portRaw) && portRaw >= 0 ? portRaw : 3000,
     streamKey: str(env.STREAM_KEY, 'osmo-treino-2026'),
     moderatorPin: str(env.MODERATOR_PIN, '1234'),
-    whepUrl: str(env.WHEP_URL, 'http://localhost:1985/rtc/v1/whep/?app=live&stream=treinamento'),
-    hlsFallbackUrl: str(env.HLS_FALLBACK_URL, 'http://localhost:8080/live/treinamento.m3u8'),
-    flvFallbackUrl: str(env.FLV_FALLBACK_URL, 'http://localhost:8080/live/treinamento.flv'),
+    whepUrl: str(env.WHEP_URL, 'http://localhost:1985/rtc/v1/whep/?app=live&stream=lumen'),
+    hlsFallbackUrl: str(env.HLS_FALLBACK_URL, 'http://localhost:8080/live/lumen.m3u8'),
+    flvFallbackUrl: str(env.FLV_FALLBACK_URL, 'http://localhost:8080/live/lumen.flv'),
     srsApiUrl: str(env.SRS_API_URL, 'http://127.0.0.1:1985'),
     srsHttpUrl: str(env.SRS_HTTP_URL, 'http://127.0.0.1:8080'),
-    remoteHlsUrl: str(env.REMOTE_HLS_URL, '/live/treinamento.m3u8'),
-    remoteFlvUrl: str(env.REMOTE_FLV_URL, '/live/treinamento.flv'),
-    whipUrl: str(env.WHIP_URL, 'http://127.0.0.1:1985/rtc/v1/whip/?app=live&stream=treinamento'),
-    srsRtmpLocalUrl: str(env.SRS_RTMP_LOCAL_URL, 'rtmp://127.0.0.1:1935/live/treinamento'),
+    remoteHlsUrl: str(env.REMOTE_HLS_URL, '/live/lumen.m3u8'),
+    remoteFlvUrl: str(env.REMOTE_FLV_URL, '/live/lumen.flv'),
+    whipUrl: str(env.WHIP_URL, 'http://127.0.0.1:1985/rtc/v1/whip/?app=live&stream=lumen'),
+    srsRtmpLocalUrl: str(env.SRS_RTMP_LOCAL_URL, 'rtmp://127.0.0.1:1935/live/lumen'),
     dbPath: str(env.DB_PATH, './data/training.sqlite'),
     dvrDir: str(env.DVR_DIR, './data/dvr'),
   };

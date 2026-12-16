@@ -110,7 +110,7 @@ if ($lanIp -eq 'auto' -or $lanIp -eq '192.168.1.50') {
 
 $port   = Get-Cfg 'PORT' '3000'
 $app    = 'live'
-$stream = 'treinamento'
+$stream = 'lumen'
 
 # ---------- SRS ----------
 if (-not $SrsHome -or $SrsHome -eq '') {

@@ -13,7 +13,7 @@ describe('acesso pelo túnel (Cf-Connecting-Ip)', () => {
   let s: TestServer;
   before(async () => {
     s = await startTestServer();
-    const d = path.join(s.config.dvrDir, 'live', 'treinamento');
+    const d = path.join(s.config.dvrDir, 'live', 'lumen');
     fs.mkdirSync(d, { recursive: true });
     fs.writeFileSync(path.join(d, '1.mp4'), 'mp4');
   });
@@ -24,8 +24,8 @@ describe('acesso pelo túnel (Cf-Connecting-Ip)', () => {
     assert.notEqual(local.whepUrl, '');
     const remote = (await (await fetch(`${s.baseUrl}/api/config`, { headers: CF })).json()) as Record<string, string>;
     assert.equal(remote.whepUrl, '');
-    assert.equal(remote.hlsFallbackUrl, '/live/treinamento.m3u8');
-    assert.equal(remote.flvFallbackUrl, '/live/treinamento.flv');
+    assert.equal(remote.hlsFallbackUrl, '/live/lumen.m3u8');
+    assert.equal(remote.flvFallbackUrl, '/live/lumen.flv');
   });
 
   it('hooks do SRS só aceitam chamadas locais', async () => {
@@ -42,7 +42,7 @@ describe('acesso pelo túnel (Cf-Connecting-Ip)', () => {
   it('gravações: livres na LAN, só moderador pela internet (header ou ?token=)', async () => {
     assert.equal((await fetch(`${s.baseUrl}/api/recordings`)).status, 200);
     assert.equal((await fetch(`${s.baseUrl}/api/recordings`, { headers: CF })).status, 401);
-    const dl = `${s.baseUrl}/api/recordings/download?path=${encodeURIComponent('live/treinamento/1.mp4')}`;
+    const dl = `${s.baseUrl}/api/recordings/download?path=${encodeURIComponent('live/lumen/1.mp4')}`;
     assert.equal((await fetch(dl, { headers: CF })).status, 401);
 
     const token = await login(s.baseUrl);
@@ -84,13 +84,13 @@ describe('proxy de mídia /live/* → SRS', () => {
   before(async () => {
     srs = http.createServer((req, res) => {
       seen.push(req.url ?? '');
-      if (req.url === '/live/treinamento.m3u8') {
+      if (req.url === '/live/lumen.m3u8') {
         res.writeHead(200, { 'content-type': 'application/vnd.apple.mpegurl' });
         res.end('#EXTM3U\n');
-      } else if (req.url === '/live/treinamento.m3u8?hls_ctx=abc') {
+      } else if (req.url === '/live/lumen.m3u8?hls_ctx=abc') {
         res.writeHead(200, { 'content-type': 'application/vnd.apple.mpegurl' });
         res.end('#EXTM3U\n#variante\n');
-      } else if (req.url === '/live/treinamento-3.ts') {
+      } else if (req.url === '/live/lumen-3.ts') {
         res.writeHead(200, { 'content-type': 'video/mp2t' });
         res.end('TS');
       } else {
@@ -108,14 +108,14 @@ describe('proxy de mídia /live/* → SRS', () => {
   });
 
   it('repassa playlist (sem cache) e segmento (com cache)', async () => {
-    const m3u8 = await fetch(`${s.baseUrl}/live/treinamento.m3u8`, { headers: CF });
+    const m3u8 = await fetch(`${s.baseUrl}/live/lumen.m3u8`, { headers: CF });
     assert.equal(m3u8.status, 200);
     assert.equal(await m3u8.text(), '#EXTM3U\n');
     assert.match(m3u8.headers.get('content-type') ?? '', /mpegurl/);
     assert.match(m3u8.headers.get('cache-control') ?? '', /no-cache/);
-    const v = await fetch(`${s.baseUrl}/live/treinamento.m3u8?hls_ctx=abc`);
+    const v = await fetch(`${s.baseUrl}/live/lumen.m3u8?hls_ctx=abc`);
     assert.equal(await v.text(), '#EXTM3U\n#variante\n', 'a query hls_ctx precisa chegar ao SRS');
-    const ts = await fetch(`${s.baseUrl}/live/treinamento-3.ts`);
+    const ts = await fetch(`${s.baseUrl}/live/lumen-3.ts`);
     assert.equal(await ts.text(), 'TS');
     assert.match(ts.headers.get('cache-control') ?? '', /max-age=60/);
   });
@@ -127,14 +127,14 @@ describe('proxy de mídia /live/* → SRS', () => {
       assert.notEqual(r.status, 200, p);
     }
     assert.equal(seen.length, before, 'nada deveria chegar ao SRS');
-    assert.equal(isMediaPath('/live/treinamento.flv'), true);
-    assert.equal(isMediaPath('/live/treinamento.m3u8?x=1'), false);
+    assert.equal(isMediaPath('/live/lumen.flv'), true);
+    assert.equal(isMediaPath('/live/lumen.m3u8?x=1'), false);
   });
 
   it('502 quando o SRS está fora', async () => {
     const off = await startTestServer({ SRS_HTTP_URL: 'http://127.0.0.1:9' });
     try {
-      assert.equal((await fetch(`${off.baseUrl}/live/treinamento.m3u8`)).status, 502);
+      assert.equal((await fetch(`${off.baseUrl}/live/lumen.m3u8`)).status, 502);
     } finally {
       await off.cleanup();
     }
