@@ -76,13 +76,31 @@ npm run dev
 
 ---
 
+## Windows sem Docker e sem admin
+
+> **Vai operar uma transmissão?** Siga o [passo a passo](docs/PASSO_A_PASSO.md) e use os atalhos
+> de duplo clique da pasta [`atalhos/`](atalhos).
+
+
+Para notebook corporativo, sem Docker, WSL nem UAC: SRS portátil + Node na pasta do usuário.
+
+```powershell
+.\scripts\start-local.ps1
+.\scripts\stop-local.ps1
+```
+
+Pré-requisitos, limite do firewall e fluxo 100% local (Osmo no USB → plataforma → Teams Nível 1)
+estão em [docs/RODAR_SEM_DOCKER.md](docs/RODAR_SEM_DOCKER.md).
+
+---
+
 ## Configuração Rápida da DJI Osmo Pocket (RTMP)
 
 No aplicativo **DJI Mimo** (conectado à rede Wi-Fi corporativa):
 1. Vá em **Livestream -> RTMP**.
 2. Insira a URL de ingest:
    ```text
-   rtmp://<HOST_LAN_IP>:1935/live/treinamento?key=osmo-treino-2026
+   rtmp://<HOST_LAN_IP>:1935/live/lumen?key=osmo-treino-2026
    ```
 3. Resolução recomendada: **1080p 30fps**, Bitrate **4–6 Mbps**.
 

@@ -30,7 +30,7 @@ Sempre utilize endereços iniciados por `rtmp://` (ou `https://` no modo WebRTC 
 3. Deslize até **Livestream** e selecione **RTMP**.
 4. Preencha a URL exata (substituindo `<HOST_LAN_IP>` pelo IPv4 do servidor e usando o `STREAM_KEY` do `.env`):
    ```text
-   rtmp://<HOST_LAN_IP>:1935/live/treinamento?key=osmo-treino-2026
+   rtmp://<HOST_LAN_IP>:1935/live/lumen?key=osmo-treino-2026
    ```
 5. Configure **Resolução: 1080p**, **Bitrate: 4 Mbps (ou 6 Mbps em Wi-Fi 5 GHz)** e inicie a transmissão.
 6. O SRS validará a chave via webhook `on_publish` e o vídeo aparecerá automaticamente no estúdio (`/`).
@@ -42,7 +42,7 @@ Sempre utilize endereços iniciados por `rtmp://` (ou `https://` no modo WebRTC 
 Se você não estiver com a Osmo Pocket em mãos, ou quiser mostrar **o instrutor (câmera frontal) e o equipamento/bancada (câmera traseira) ao mesmo tempo**, utilize o estúdio móvel integrado em `/mobile-cam`.
 
 ### Como funciona
-- O navegador do celular captura as câmeras via `getUserMedia`, compõe ambos os fluxos em um `<canvas>` em tempo real nos modos **PiP (Picture-in-Picture)** ou **Split Screen**, e envia diretamente ao SRS via **WebRTC WHIP** (`POST /rtc/v1/whip/?app=live&stream=treinamento`).
+- O navegador do celular captura as câmeras via `getUserMedia`, compõe ambos os fluxos em um `<canvas>` em tempo real nos modos **PiP (Picture-in-Picture)** ou **Split Screen**, e envia diretamente ao SRS via **WebRTC WHIP** (`POST /rtc/v1/whip/?app=live&stream=lumen`).
 - No SRS (`infra/srs/srs.conf`), a opção `rtc_to_rtmp on;` converte o fluxo WebRTC do celular para RTMP/HLS/HTTP-FLV e gravação DVR automaticamente, mantendo compatibilidade total com o restream para o Microsoft Teams.
 
 ### Requisito Obrigatório: HTTPS na Rede Local (LAN)
@@ -70,7 +70,7 @@ Se o Wi-Fi estiver congestionado ou com isolamento de clientes (*AP Isolation* b
 1. Conecte a **Osmo Pocket 3/4** ao computador via **cabo USB-C**.
 2. Na tela da câmera, selecione **Webcam (UVC)**.
 3. No computador, você pode:
-   - Enviar via **OBS Studio** para `rtmp://127.0.0.1:1935/live/treinamento?key=osmo-treino-2026` usando as configurações de baixa latência abaixo; **ou**
+   - Enviar via **OBS Studio** para `rtmp://127.0.0.1:1935/live/lumen?key=osmo-treino-2026` usando as configurações de baixa latência abaixo; **ou**
    - Usar a câmera UVC diretamente como entrada do **Microsoft Teams** (Nível 1/2).
 
 ---

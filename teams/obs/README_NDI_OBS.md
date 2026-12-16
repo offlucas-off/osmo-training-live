@@ -33,7 +33,7 @@ Abra **Configurações (Settings)**:
 ### Opção A — Overlay Transparente / Chroma Key sobre câmera no OBS (`/overlay?chroma=1`)
 Use esta opção quando a câmera (DJI Osmo Pocket via USB-C UVC ou RTMP local) já é uma fonte na cena do OBS e você quer sobrepor apenas o **Lower-Third** animado da plataforma:
 
-1. Adicione a fonte da câmera (ex.: **Dispositivo de Captura de Vídeo** para USB-C UVC ou **Fonte de Mídia** apontando para `rtmp://localhost:1935/live/treinamento?key=<STREAM_KEY>`).
+1. Adicione a fonte da câmera (ex.: **Dispositivo de Captura de Vídeo** para USB-C UVC ou **Fonte de Mídia** apontando para `rtmp://localhost:1935/live/lumen?key=<STREAM_KEY>`).
 2. Adicione uma **Fonte de Navegador (Browser Source)**:
    - **URL:** `http://localhost:3000/overlay?chroma=1`
    - **Largura:** `1920`

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express, { type NextFunction, type Request, type Response, Router } from 'express';
 import { STREAM_APP, STREAM_NAME } from './config.js';
+import { isRemote, localOnly, rateLimit } from './remote.js';
 import { RestreamError } from './restream.js';
 import {
   type AppContext,
@@ -99,7 +100,9 @@ export function createRouter(ctx: AppContext): Router {
   const requireModerator = (req: Request, res: Response, next: NextFunction) => {
     const h = req.header('authorization') ?? '';
     const m = /^Bearer\s+(.+)$/i.exec(h);
-    if (!m || !ctx.tokens.isValid(m[1].trim())) {
+    // Link de download (<a href>) não manda header: aceita ?token= também.
+    const q = typeof req.query.token === 'string' ? req.query.token : '';
+    if (!ctx.tokens.isValid(m ? m[1].trim() : q)) {
       res.status(401).json({ ok: false, error: 'Não autorizado: token de moderador ausente ou inválido.' });
       return;
     }
@@ -116,19 +119,22 @@ export function createRouter(ctx: AppContext): Router {
   });
 
   // NUNCA expor STREAM_KEY / MODERATOR_PIN aqui.
-  r.get('/config', (_req, res) => {
+  // Quem chega pelo túnel não alcança o UDP do WebRTC: vai direto para o HLS
+  // servido na mesma origem, sem esperar o tempo limite do WHEP.
+  r.get('/config', (req, res) => {
+    const remote = isRemote(req);
     res.json({
-      whepUrl: config.whepUrl,
-      hlsFallbackUrl: config.hlsFallbackUrl,
-      flvFallbackUrl: config.flvFallbackUrl,
+      whepUrl: remote ? '' : config.whepUrl,
+      hlsFallbackUrl: remote ? config.remoteHlsUrl : config.hlsFallbackUrl,
+      flvFallbackUrl: remote ? config.remoteFlvUrl : config.flvFallbackUrl,
       streamApp: STREAM_APP,
       streamName: STREAM_NAME,
-      rtmpPublishExample: 'rtmp://<HOST_IP>:1935/live/treinamento?key=<STREAM_KEY>',
+      rtmpPublishExample: 'rtmp://<HOST_IP>:1935/live/lumen?key=<STREAM_KEY>',
       whipProxyUrl: '/api/mobile/whip',
     });
   });
 
-  r.post('/auth/moderator', (req, res) => {
+  r.post('/auth/moderator', rateLimit(10, 60_000), (req, res) => {
     const pin = (req.body as { pin?: unknown } | undefined)?.pin;
     if (typeof pin === 'string' && pin !== '' && safeEqual(pin, config.moderatorPin)) {
       res.json({ ok: true, token: ctx.tokens.issue() });
@@ -138,8 +144,16 @@ export function createRouter(ctx: AppContext): Router {
   });
 
   // ---- Hooks do SRS (RTMP ou WebRTC/WHIP: o payload é o mesmo) ----
-  r.post('/srs/on-publish', (req, res) => {
-    const body = (req.body ?? {}) as { param?: unknown };
+  // Só o canal configurado (live/lumen) vale: publicar em outro nome ficaria invisível para a plateia.
+  const otherChannel = (b: { app?: unknown; stream?: unknown }) =>
+    (typeof b.app === 'string' && b.app !== STREAM_APP) || (typeof b.stream === 'string' && b.stream !== STREAM_NAME);
+
+  r.post('/srs/on-publish', localOnly, (req, res) => {
+    const body = (req.body ?? {}) as { param?: unknown; app?: unknown; stream?: unknown };
+    if (otherChannel(body)) {
+      res.status(403).json({ code: 1, message: `Invalid stream: use ${STREAM_APP}/${STREAM_NAME}` });
+      return;
+    }
     const key = parseKeyParam(body.param);
     if (key !== null && safeEqual(key, config.streamKey)) {
       setStreamActive(ctx, true);
@@ -149,8 +163,8 @@ export function createRouter(ctx: AppContext): Router {
     res.status(403).json({ code: 1, message: 'Invalid stream key' });
   });
 
-  r.post('/srs/on-unpublish', (_req, res) => {
-    setStreamActive(ctx, false);
+  r.post('/srs/on-unpublish', localOnly, (req, res) => {
+    if (!otherChannel((req.body ?? {}) as { app?: unknown; stream?: unknown })) setStreamActive(ctx, false);
     res.status(200).json({ code: 0 });
   });
 
@@ -158,11 +172,15 @@ export function createRouter(ctx: AppContext): Router {
     res.json(store.listMessages(200));
   });
 
-  r.get('/recordings', (_req, res) => {
+  // Na LAN as gravações seguem abertas; pela internet, só moderador.
+  const recordingsGuard = (req: Request, res: Response, next: NextFunction) =>
+    isRemote(req) ? requireModerator(req, res, next) : next();
+
+  r.get('/recordings', recordingsGuard, (_req, res) => {
     res.json({ recordings: scanRecordings(config.dvrDir) });
   });
 
-  r.get('/recordings/download', (req, res) => {
+  r.get('/recordings/download', recordingsGuard, (req, res) => {
     const file = resolveRecordingPath(config.dvrDir, req.query.path);
     if (!file) {
       res.status(400).json({ ok: false, error: 'Caminho inválido ou arquivo inexistente.' });

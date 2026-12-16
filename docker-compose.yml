@@ -27,12 +27,12 @@ services:
       - PORT=3000
       - STREAM_KEY=${STREAM_KEY:-osmo-treino-2026}
       - MODERATOR_PIN=${MODERATOR_PIN:-1234}
-      - WHEP_URL=${WHEP_URL:-http://localhost:1985/rtc/v1/whep/?app=live&stream=treinamento}
-      - WHIP_URL=http://media-server:1985/rtc/v1/whip/?app=live&stream=treinamento
-      - HLS_FALLBACK_URL=${HLS_FALLBACK_URL:-http://localhost:8080/live/treinamento.m3u8}
-      - FLV_FALLBACK_URL=${FLV_FALLBACK_URL:-http://localhost:8080/live/treinamento.flv}
+      - WHEP_URL=${WHEP_URL:-http://localhost:1985/rtc/v1/whep/?app=live&stream=lumen}
+      - WHIP_URL=http://media-server:1985/rtc/v1/whip/?app=live&stream=lumen
+      - HLS_FALLBACK_URL=${HLS_FALLBACK_URL:-http://localhost:8080/live/lumen.m3u8}
+      - FLV_FALLBACK_URL=${FLV_FALLBACK_URL:-http://localhost:8080/live/lumen.flv}
       - SRS_API_URL=http://media-server:1985
-      - SRS_RTMP_LOCAL_URL=rtmp://media-server:1935/live/treinamento
+      - SRS_RTMP_LOCAL_URL=rtmp://media-server:1935/live/lumen
       - DB_PATH=/app/data/training.sqlite
       - DVR_DIR=/app/data/dvr
     depends_on:

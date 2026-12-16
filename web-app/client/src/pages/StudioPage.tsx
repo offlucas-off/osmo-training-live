@@ -74,7 +74,7 @@ export default function StudioPage() {
         <header className="topbar">
           <div className="brand">
             <Radio size={20} />
-            <h1>Treinamento ao Vivo</h1>
+            <h1>Lumen</h1>
             {live.streamActive ? (
               <span className="live-badge on">
                 <i /> AO VIVO
@@ -127,10 +127,6 @@ export default function StudioPage() {
               <span>{live.streamActive ? 'Transmissão ativa' : 'Sem transmissão'}</span>
               <span className="sep">·</span>
               <span>Transporte: {TRANSPORT_LABEL[transport]}</span>
-              <span className="sep">·</span>
-              <span>
-                Canal: {live.config.streamApp}/{live.config.streamName}
-              </span>
               {live.configError && <span className="err"> · {live.configError}</span>}
               {live.lowerThird && <span className="onair-tag">Faixa na tela: {live.lowerThird.authorName}</span>}
             </div>
