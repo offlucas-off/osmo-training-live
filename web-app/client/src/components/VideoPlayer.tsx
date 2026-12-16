@@ -296,7 +296,7 @@ export default function VideoPlayer({
             <>
               <Radio size={40} />
               <strong>{phase === 'connecting' ? 'Conectando ao sinal…' : 'Aguardando sinal da transmissão'}</strong>
-              <span>{detail || 'Inicie a transmissão no DJI Osmo Pocket (RTMP) para começar.'}</span>
+              <span>{detail || 'A transmissão ainda não começou.'}</span>
             </>
           ) : null}
         </div>
