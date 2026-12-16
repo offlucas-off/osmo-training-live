@@ -110,9 +110,10 @@ passa o token por variável de ambiente, sem expô-lo na linha de comando.
 - Modo remoto (simulando o header `Cf-Connecting-Ip`): o player vai direto para o HLS pelo proxy
   `/live/*` e toca 720p; gravações sem token dão `401`; hook remoto dá `403`; o PIN é bloqueado com
   `429` depois de 10 tentativas.
-- Túnel: o `cloudflared` 2026.12.0 conecta (pré-checagens ok, conexão registrada em GRU). Mas, em
-  2026-12-16, os links `*.trycloudflare.com` gerados **não resolviam no DNS da própria Cloudflare**
-  (NXDOMAIN em 1.1.1.1 e 8.8.8.8 por mais de 5 min), com incidente de perda de pacotes em São Paulo
-  aberto. O acesso pelo link público, de ponta a ponta, ainda não foi confirmado.
+- Túnel: o `cloudflared` 2026.12.0 conecta em GRU. Pelo link público `*.trycloudflare.com`, o
+  player tocou HLS 720p; gravações sem token deram `401`, o hook deu `403` e o console do SRS, `404`.
+  **Atenção:** nesse dia o link levou **cerca de 8 minutos** para existir no DNS (NXDOMAIN antes
+  disso, com incidente da Cloudflare em São Paulo aberto). Suba o túnel **com antecedência** antes
+  de divulgar o link, ou use um túnel fixo.
 - Não testado: câmera física (Osmo/webcam) publicando de verdade, `/mobile-cam` com câmera real,
   restream RTMP-In do Teams.
