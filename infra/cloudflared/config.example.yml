@@ -1,0 +1,28 @@
+# Exemplo de configuracao para Cloudflare Tunnel (cloudflared)
+# Ideal para expor a plataforma com HTTPS publico sem abrir portas no firewall corporativo.
+# Documentacao: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/
+#
+# Uso:
+#   1. Copie para config.yml e preencha tunnel ID e credentials-file
+#   2. Execute: cloudflared tunnel --config infra/cloudflared/config.yml run
+
+tunnel: 00000000-0000-0000-0000-000000000000
+credentials-file: /etc/cloudflared/00000000-0000-0000-0000-000000000000.json
+
+ingress:
+  # Sinalizacao WebRTC WHEP (POST /rtc/v1/whep/...)
+  - hostname: treino.suaempresa.com.br
+    path: ^/rtc/.*
+    service: http://localhost:1985
+
+  # Fallback HLS / HTTP-FLV
+  - hostname: treino.suaempresa.com.br
+    path: ^/live/.*
+    service: http://localhost:8080
+
+  # Plataforma Web (Frontend, API, WebSockets)
+  - hostname: treino.suaempresa.com.br
+    service: http://localhost:3000
+
+  # Regra obrigatoria catch-all
+  - service: http_status:404

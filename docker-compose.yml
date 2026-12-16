@@ -1,0 +1,72 @@
+services:
+  media-server:
+    image: ossrs/srs:6
+    container_name: osmo-srs
+    restart: unless-stopped
+    ports:
+      - "1935:1935"     # RTMP ingest (Osmo Pocket / OBS / Moblin)
+      - "1985:1985"     # HTTP API & WebRTC WHEP signaling
+      - "8080:8080"     # HTTP-FLV & HLS fallback
+      - "8000:8000/udp" # WebRTC media (ICE/DTLS/SRTP)
+    volumes:
+      - ./infra/srs/srs.conf:/usr/local/srs/conf/srs.conf:ro
+      - ./data/dvr:/data/dvr
+    environment:
+      - CANDIDATE=${HOST_LAN_IP:-127.0.0.1}
+    command: objs/srs -c conf/srs.conf
+
+  training-platform:
+    build: ./web-app
+    container_name: osmo-training-platform
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PORT=3000
+      - STREAM_KEY=${STREAM_KEY:-osmo-treino-2026}
+      - MODERATOR_PIN=${MODERATOR_PIN:-1234}
+      - WHEP_URL=${WHEP_URL:-http://localhost:1985/rtc/v1/whep/?app=live&stream=treinamento}
+      - WHIP_URL=http://media-server:1985/rtc/v1/whip/?app=live&stream=treinamento
+      - HLS_FALLBACK_URL=${HLS_FALLBACK_URL:-http://localhost:8080/live/treinamento.m3u8}
+      - FLV_FALLBACK_URL=${FLV_FALLBACK_URL:-http://localhost:8080/live/treinamento.flv}
+      - SRS_API_URL=http://media-server:1985
+      - SRS_RTMP_LOCAL_URL=rtmp://media-server:1935/live/treinamento
+      - DB_PATH=/app/data/training.sqlite
+      - DVR_DIR=/app/data/dvr
+    depends_on:
+      - media-server
+
+  owncast:
+    image: owncast/owncast:latest
+    container_name: osmo-owncast
+    profiles: ["owncast"]
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+      - "1936:1935"
+    volumes:
+      - ./owncast-data:/app/data
+
+  tunnel:
+    image: caddy:2-alpine
+    container_name: osmo-caddy
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - PUBLIC_DOMAIN=${PUBLIC_DOMAIN:-localhost}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - training-platform
+      - media-server
+
+volumes:
+  caddy_data:
+  caddy_config:

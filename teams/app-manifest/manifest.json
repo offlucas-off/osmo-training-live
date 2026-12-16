@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.17",
+  "version": "1.0.0",
+  "id": "a7c3e910-4b2d-4f8a-9c1e-202604150001",
+  "packageName": "br.com.osmotraining.teamsapp",
+  "developer": {
+    "name": "Osmo Training Live",
+    "websiteUrl": "https://{{PUBLIC_HTTPS_HOST}}",
+    "privacyUrl": "https://{{PUBLIC_HTTPS_HOST}}/privacy",
+    "termsOfUseUrl": "https://{{PUBLIC_HTTPS_HOST}}/terms"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "Osmo Live",
+    "full": "Osmo Training Live — Treinamento Corporativo ao Vivo"
+  },
+  "description": {
+    "short": "Transmissão ao vivo DJI Osmo Pocket com Q&A e Lower-Third no Teams.",
+    "full": "Aplicativo customizado do Microsoft Teams (Share to Stage e Side Panel) para exibir treinamentos corporativos ao vivo via WebRTC/HLS, fila de dúvidas em tempo real e destaques Lower-Third diretamente no palco da reunião."
+  },
+  "accentColor": "#0F6CBD",
+  "staticTabs": [
+    {
+      "entityId": "osmo-training-stage-personal",
+      "name": "Palco Ao Vivo",
+      "contentUrl": "https://{{PUBLIC_HTTPS_HOST}}/teams-stage",
+      "websiteUrl": "https://{{PUBLIC_HTTPS_HOST}}/",
+      "scopes": [
+        "personal"
+      ]
+    },
+    {
+      "entityId": "osmo-training-sidepanel-personal",
+      "name": "Chat e Dúvidas",
+      "contentUrl": "https://{{PUBLIC_HTTPS_HOST}}/teams-sidepanel",
+      "websiteUrl": "https://{{PUBLIC_HTTPS_HOST}}/",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://{{PUBLIC_HTTPS_HOST}}/teams-sidepanel",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "groupChat",
+        "team"
+      ],
+      "context": [
+        "meetingStage",
+        "meetingSidePanel",
+        "meetingChatTab"
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "MeetingStage.Write.Chat",
+          "type": "Delegated"
+        }
+      ]
+    }
+  },
+  "validDomains": [
+    "{{PUBLIC_HTTPS_HOST}}"
+  ]
+}

@@ -1,0 +1,28 @@
+# Dependencies & Build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Databases & Runtime Data
+*.db
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+data/
+owncast-data/
+
+# Recorded Media
+*.mp4
+*.flv
+live/*.ts
+*.m3u8
+teams/dist/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# OS & Editor
+.DS_Store
+Thumbs.db

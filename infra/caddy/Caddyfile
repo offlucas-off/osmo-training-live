@@ -1,0 +1,33 @@
+# Caddyfile para TLS em Intranet (Teams Nivel 4 e /mobile-cam exigem HTTPS!)
+# Navegadores moveis (Chrome Android / Safari iOS) bloqueiam getUserMedia (cameras) em HTTP na rede LAN.
+# Em producao com dominio proprio, substitua {$PUBLIC_DOMAIN:localhost} pelo seu FQDN
+# e remova "tls internal" para usar Let's Encrypt automatico.
+
+{$PUBLIC_DOMAIN:localhost} {
+	tls internal
+
+	# Sinalizacao WebRTC WHEP -> SRS (porta 1985)
+	handle /rtc/* {
+		reverse_proxy media-server:1985
+	}
+
+	# Fallback HLS / HTTP-FLV -> SRS (porta 8080)
+	handle /live/* {
+		reverse_proxy media-server:8080
+	}
+
+	# API REST & Proxy WHIP -> Node.js (porta 3000)
+	handle /api/* {
+		reverse_proxy training-platform:3000
+	}
+
+	# WebSockets Socket.io -> Node.js (porta 3000)
+	handle /socket.io/* {
+		reverse_proxy training-platform:3000
+	}
+
+	# Plataforma Web (React SPA) -> Node.js (porta 3000)
+	handle {
+		reverse_proxy training-platform:3000
+	}
+}
