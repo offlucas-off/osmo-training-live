@@ -22,8 +22,10 @@
 .PARAMETER Tunnel
   Publica a plataforma na internet via Cloudflare. Exige STREAM_KEY e MODERATOR_PIN
   fortes: se o .env estiver com os valores padrao, gera valores novos.
-  - Sem CF_TUNNEL_TOKEN no .env: Quick Tunnel (sem conta, link aleatorio, sem garantia).
-  - Com CF_TUNNEL_TOKEN (e PUBLIC_URL) no .env: tunel fixo da sua conta Cloudflare.
+  - CF_TUNNEL_NAME (+ PUBLIC_URL) no .env: tunel nomeado criado com "cloudflared tunnel create"
+    (credencial em %USERPROFILE%\.cloudflared, link fixo).
+  - CF_TUNNEL_TOKEN (+ PUBLIC_URL) no .env: tunel criado no painel Zero Trust.
+  - Nenhum dos dois: Quick Tunnel (sem conta, link aleatorio, sem garantia).
 
 .PARAMETER CloudflaredPath
   Caminho do cloudflared.exe. Padrao: $env:CLOUDFLARED, o PATH ou
@@ -209,8 +211,12 @@ if ($Tunnel) {
   $tunnelLog = Join-Path $Logs 'tunnel.log'
   if (Test-Path $tunnelLog) { Remove-Item $tunnelLog -Force -Confirm:$false }
   $tunnelToken = Get-Cfg 'CF_TUNNEL_TOKEN' ''
+  $tunnelName  = Get-Cfg 'CF_TUNNEL_NAME' ''
+  $fixedTunnel = ($tunnelToken -ne '' -or $tunnelName -ne '')
   # http2 (TCP 443) passa em redes corporativas que bloqueiam o QUIC/UDP 7844.
-  if ($tunnelToken -ne '') {
+  if ($tunnelName -ne '') {
+    $cfArgs = @('tunnel', '--no-autoupdate', '--protocol', 'http2', 'run', '--url', "http://127.0.0.1:$port", $tunnelName)
+  } elseif ($tunnelToken -ne '') {
     # Token via variavel de ambiente, para nao aparecer na lista de processos.
     $env:TUNNEL_TOKEN = $tunnelToken
     $cfArgs = @('tunnel', '--no-autoupdate', '--protocol', 'http2', 'run')
@@ -226,7 +232,7 @@ if ($Tunnel) {
   for ($i = 0; $i -lt 60 -and -not $publicUrl; $i++) {
     Start-Sleep -Milliseconds 500
     if (-not (Test-Path $tunnelLog)) { continue }
-    if ($tunnelToken -ne '') {
+    if ($fixedTunnel) {
       if (Select-String -Path $tunnelLog -Pattern 'Registered tunnel connection' -Quiet) {
         $publicUrl = (Get-Cfg 'PUBLIC_URL' '').TrimEnd('/')
         if ($publicUrl -eq '') { $publicUrl = '(defina PUBLIC_URL no .env com o hostname do tunel)' }
@@ -264,7 +270,8 @@ if ($publicUrl) {
   Write-Host ''
   Write-Host "  LINK PUBLICO      : $publicUrl/" -ForegroundColor Cyan
   Write-Host "  Overlay publico   : $publicUrl/overlay?chroma=1" -ForegroundColor Cyan
-  Write-Host '  (o link muda a cada inicio; pela internet o player usa HLS, com 3 a 6 s de atraso)'
+  if ($fixedTunnel) { Write-Host '  (link fixo; pela internet o player usa HLS, com 3 a 6 s de atraso)' }
+  else { Write-Host '  (Quick Tunnel: o link muda a cada inicio e pode levar minutos para responder; pela internet o player usa HLS, com 3 a 6 s de atraso)' }
 }
 if ($newSecrets.Count -gt 0) {
   Write-Host ''

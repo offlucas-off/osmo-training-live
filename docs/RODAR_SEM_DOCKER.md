@@ -91,9 +91,22 @@ admin e sem porta aberta. Para usar, baixe `cloudflared-windows-amd64.exe` em
 | Conta Cloudflare | não | sim (grátis) + domínio na Cloudflare |
 | Link | aleatório `*.trycloudflare.com`, muda a cada início | fixo, ex. `treinamento.suaempresa.com.br` |
 | Garantia | nenhuma ("para testes") | uptime normal da Cloudflare |
-| Configuração | nada | `CF_TUNNEL_TOKEN` e `PUBLIC_URL` no `.env` |
+| Configuração | nada | `CF_TUNNEL_NAME` (ou `CF_TUNNEL_TOKEN`) e `PUBLIC_URL` no `.env` |
 
-Para o túnel fixo, vá em Cloudflare Zero Trust → Networks → Tunnels → *Create tunnel*
+**Túnel fixo pela linha de comando (recomendado, sem admin):**
+
+```powershell
+$cf = "$env:LOCALAPPDATA\Programs\cloudflared\cloudflared.exe"
+& $cf tunnel login                      # abre o navegador: escolha o domínio e clique em Authorize
+& $cf tunnel create <nome>              # credencial em %USERPROFILE%\.cloudflared\<id>.json (segredo)
+& $cf tunnel route dns <nome> <sub>.<seu-dominio>
+```
+
+Depois, no `.env`, defina `CF_TUNNEL_NAME=<nome>` e `PUBLIC_URL=https://<sub>.<seu-dominio>`, e rode
+`.\scripts\start-local.ps1 -Tunnel`. Para desfazer: `& $cf tunnel delete <nome>` e apague o CNAME
+no painel de DNS.
+
+**Alternativa pelo painel:** vá em Cloudflare Zero Trust → Networks → Tunnels → *Create tunnel*
 (Cloudflared). Em **Public hostname**, aponte o seu hostname para `http://127.0.0.1:3000`. Copie
 o token do conector para `CF_TUNNEL_TOKEN` no `.env` e o hostname para `PUBLIC_URL`. O script
 passa o token por variável de ambiente, sem expô-lo na linha de comando.
@@ -115,5 +128,7 @@ passa o token por variável de ambiente, sem expô-lo na linha de comando.
   **Atenção:** nesse dia o link levou **cerca de 8 minutos** para existir no DNS (NXDOMAIN antes
   disso, com incidente da Cloudflare em São Paulo aberto). Suba o túnel **com antecedência** antes
   de divulgar o link, ou use um túnel fixo.
+- Túnel fixo (nomeado, via `cloudflared tunnel create`): respondeu na hora, sem atraso de DNS.
+  Mesmo resultado pelo link fixo: HLS 720p "AO VIVO", `401`, `403` e `404` nos mesmos pontos.
 - Não testado: câmera física (Osmo/webcam) publicando de verdade, `/mobile-cam` com câmera real,
   restream RTMP-In do Teams.
