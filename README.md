@@ -78,6 +78,10 @@ npm run dev
 
 ## Windows sem Docker e sem admin
 
+> **Vai operar uma transmissão?** Siga o [passo a passo](docs/PASSO_A_PASSO.md) e use os atalhos
+> de duplo clique da pasta [`atalhos/`](atalhos).
+
+
 Para notebook corporativo, sem Docker, WSL nem UAC: SRS portátil + Node na pasta do usuário.
 
 ```powershell
