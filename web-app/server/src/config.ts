@@ -8,6 +8,11 @@ export interface Config {
   hlsFallbackUrl: string;
   flvFallbackUrl: string;
   srsApiUrl: string;
+  /** http_server do SRS (HLS/FLV), repassado pelo app em /live/*. */
+  srsHttpUrl: string;
+  /** URL HLS entregue a quem chega pelo túnel (mesma origem do app). */
+  remoteHlsUrl: string;
+  remoteFlvUrl: string;
   whipUrl: string;
   srsRtmpLocalUrl: string;
   dbPath: string;
@@ -33,6 +38,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     hlsFallbackUrl: str(env.HLS_FALLBACK_URL, 'http://localhost:8080/live/treinamento.m3u8'),
     flvFallbackUrl: str(env.FLV_FALLBACK_URL, 'http://localhost:8080/live/treinamento.flv'),
     srsApiUrl: str(env.SRS_API_URL, 'http://127.0.0.1:1985'),
+    srsHttpUrl: str(env.SRS_HTTP_URL, 'http://127.0.0.1:8080'),
+    remoteHlsUrl: str(env.REMOTE_HLS_URL, '/live/treinamento.m3u8'),
+    remoteFlvUrl: str(env.REMOTE_FLV_URL, '/live/treinamento.flv'),
     whipUrl: str(env.WHIP_URL, 'http://127.0.0.1:1985/rtc/v1/whip/?app=live&stream=treinamento'),
     srsRtmpLocalUrl: str(env.SRS_RTMP_LOCAL_URL, 'rtmp://127.0.0.1:1935/live/treinamento'),
     dbPath: str(env.DB_PATH, './data/training.sqlite'),

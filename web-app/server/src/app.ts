@@ -9,6 +9,7 @@ import { Store } from './db.js';
 import { RestreamManager, type SpawnFn } from './restream.js';
 import { createRouter } from './routes.js';
 import { attachSocket } from './socket.js';
+import { mediaProxy } from './remote.js';
 import { type AppContext, TokenStore, probeSrs, setStreamActive } from './state.js';
 
 export interface CreateServerOptions {
@@ -74,6 +75,7 @@ export function createServer(config: Config, opts: CreateServerOptions = {}): Se
   app.disable('x-powered-by');
   app.use(cors());
   app.use(express.json({ limit: '64kb' }));
+  app.use(mediaProxy(config.srsHttpUrl));
   app.use('/api', createRouter(ctx));
   app.use('/api', (_req, res) => {
     res.status(404).json({ ok: false, error: 'Rota não encontrada.' });

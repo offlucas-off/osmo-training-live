@@ -4,7 +4,7 @@
 #>
 $Root = Split-Path -Parent $PSScriptRoot
 $Pids = Join-Path $Root 'data\pids'
-foreach ($name in @('app', 'srs')) {
+foreach ($name in @('tunnel', 'app', 'srs')) {
   $f = Join-Path $Pids "$name.pid"
   if (-not (Test-Path $f)) { continue }
   $procId = [int](Get-Content $f)

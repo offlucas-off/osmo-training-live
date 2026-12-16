@@ -62,11 +62,57 @@ Para receber o Osmo por RTMP pelo Wi-Fi, ou espectadores direto na LAN, a TI pre
 entrada de `srs.exe` (TCP 1935, 1985, 8080 e UDP 8000) e de `node.exe` (TCP 3000), ou a stack
 precisa rodar num servidor com Docker.
 
+## Online pelo link (Cloudflare Tunnel)
+
+O túnel só abre conexões de **saída** (HTTPS 443). Por isso ele passa pelo firewall do domínio sem
+admin e sem porta aberta. Para usar, baixe `cloudflared-windows-amd64.exe` em
+<https://github.com/cloudflare/cloudflared/releases>, salve como
+`%LOCALAPPDATA%\Programs\cloudflared\cloudflared.exe` (não precisa instalar) e rode:
+
+```powershell
+.\scripts\start-local.ps1 -Tunnel
+```
+
+- **Segredos:** se o `.env` estiver com a chave de stream ou o PIN padrão, o script gera valores
+  fortes, grava no `.env` (que não é versionado) e mostra o PIN uma vez no terminal.
+- **Plateia pela internet:** vai direto para o **HLS** servido pelo próprio app em
+  `/live/treinamento.m3u8`, com 3 a 6 s de atraso. O WebRTC (< 1 s) segue só para quem está no
+  notebook ou na LAN, porque a mídia dele usa UDP 8000, que o túnel não carrega.
+- **Protegido pela internet:** gravações (listar e baixar) só para moderador; os hooks do SRS só
+  aceitam chamadas locais; o login de moderador aceita 10 tentativas por minuto por IP; do SRS, só
+  o HLS/FLV do canal fica exposto (o console dele, não).
+- **Câmera:** continua local (Osmo no USB, `publish-usb-camera.ps1`). RTMP e `/mobile-cam` não
+  passam pelo túnel.
+
+### Quick Tunnel (sem conta) × túnel fixo
+
+| | Quick Tunnel | Túnel fixo |
+|---|---|---|
+| Conta Cloudflare | não | sim (grátis) + domínio na Cloudflare |
+| Link | aleatório `*.trycloudflare.com`, muda a cada início | fixo, ex. `treinamento.suaempresa.com.br` |
+| Garantia | nenhuma ("para testes") | uptime normal da Cloudflare |
+| Configuração | nada | `CF_TUNNEL_TOKEN` e `PUBLIC_URL` no `.env` |
+
+Para o túnel fixo, vá em Cloudflare Zero Trust → Networks → Tunnels → *Create tunnel*
+(Cloudflared). Em **Public hostname**, aponte o seu hostname para `http://127.0.0.1:3000`. Copie
+o token do conector para `CF_TUNNEL_TOKEN` no `.env` e o hostname para `PUBLIC_URL`. O script
+passa o token por variável de ambiente, sem expô-lo na linha de comando.
+
+> **Política da empresa:** o túnel publica a plataforma na internet a partir da rede corporativa.
+> Confirme com a TI se isso é permitido antes de um treinamento real.
+
 ## O que foi validado (2026-12-16, SRS 8.0-d4 + Node 26)
 
 - RTMP com chave correta aceito; chave errada recusada pelo hook (`403`).
 - WebRTC WHEP no navegador: 1280x720 com faixas de áudio (Opus) e vídeo ativas.
 - HLS (`.m3u8`) e HTTP-FLV respondendo; DVR `.mp4` gravado e listado em `/api/recordings`.
 - Chat, fila de dúvidas, login de moderador, lower-third em `/` e em `/overlay?chroma=1`.
+- Modo remoto (simulando o header `Cf-Connecting-Ip`): o player vai direto para o HLS pelo proxy
+  `/live/*` e toca 720p; gravações sem token dão `401`; hook remoto dá `403`; o PIN é bloqueado com
+  `429` depois de 10 tentativas.
+- Túnel: o `cloudflared` 2026.12.0 conecta (pré-checagens ok, conexão registrada em GRU). Mas, em
+  2026-12-16, os links `*.trycloudflare.com` gerados **não resolviam no DNS da própria Cloudflare**
+  (NXDOMAIN em 1.1.1.1 e 8.8.8.8 por mais de 5 min), com incidente de perda de pacotes em São Paulo
+  aberto. O acesso pelo link público, de ponta a ponta, ainda não foi confirmado.
 - Não testado: câmera física (Osmo/webcam) publicando de verdade, `/mobile-cam` com câmera real,
   restream RTMP-In do Teams.

@@ -34,7 +34,9 @@ export default function ModerationPanel({ config, token, hasLowerThird, onClearL
   const loadRecordings = useCallback(async () => {
     setRecLoading(true);
     try {
-      const res = await fetch('/api/recordings');
+      // Pela internet (túnel) a lista exige moderador; na LAN o token é opcional.
+      const res = await fetch('/api/recordings', token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
+      if (res.status === 401) throw new Error('entre como moderador para ver as gravações');
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as { recordings?: RecordingItem[] };
       setRecordings(data.recordings ?? []);
@@ -44,7 +46,7 @@ export default function ModerationPanel({ config, token, hasLowerThird, onClearL
     } finally {
       setRecLoading(false);
     }
-  }, []);
+  }, [token]);
 
   const loadRestream = useCallback(async () => {
     if (!token) return;
@@ -220,7 +222,9 @@ export default function ModerationPanel({ config, token, hasLowerThird, onClearL
               </div>
               <a
                 className="btn tiny"
-                href={`/api/recordings/download?path=${encodeURIComponent(r.relativePath)}`}
+                href={`/api/recordings/download?path=${encodeURIComponent(r.relativePath)}${
+                  token ? `&token=${encodeURIComponent(token)}` : ''
+                }`}
                 download={r.name}
               >
                 <Download size={13} /> Baixar
